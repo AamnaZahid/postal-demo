@@ -1,0 +1,18 @@
+# Render Blueprint — import at https://dashboard.render.com/blueprints
+services:
+  - type: web
+    name: postal-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --timeout 60
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: POSTAL_API_URL
+        sync: false
+      - key: POSTAL_API_KEY
+        sync: false
+      - key: POSTAL_FROM
+        value: Cleverways Demo <noreply@postal.local>

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleverways × Postal — API Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface-2: #243044;
+      --border: #2d3a4f;
+      --text: #e8edf4;
+      --muted: #8b9cb3;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f1419 50%, #1a1a2e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 2rem 2rem;
+    }
+
+    .hero-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--accent-soft);
+      color: #93c5fd;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 620px;
+    }
+
+    .layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .card-header h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.25rem;
+      padding: 0.25rem;
+      background: var(--bg);
+      border-radius: 8px;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .card-body { padding: 1.5rem; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field { margin-bottom: 1.1rem; }
+
+    input, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 0.7rem 0.9rem;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    textarea { min-height: 100px; resize: vertical; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      border: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.75rem 1.4rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    button.primary:hover { opacity: 0.92; }
+    button.primary:active { transform: scale(0.98); }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .status-pill.ok { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .status-pill.err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .status-pill.warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+
+    .response-box {
+      margin-top: 1.25rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      line-height: 1.6;
+      max-height: 280px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #a5b4c8;
+    }
+
+    .sidebar .card { margin-bottom: 1.25rem; }
+
+    .flow-step {
+      display: flex;
+      gap: 0.85rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .flow-step:last-child { border-bottom: none; }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      background: var(--accent-soft);
+      color: #93c5fd;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .step-text h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.15rem; }
+    .step-text p { font-size: 0.82rem; color: var(--muted); }
+
+    .inbox-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .inbox-item h4 {
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .inbox-meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.5rem; }
+
+    .empty-inbox {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .api-endpoint {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      background: var(--bg);
+      padding: 0.5rem 0.65rem;
+      border-radius: 6px;
+      margin-top: 0.5rem;
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="badge"><span class="badge-dot"></span> Live API Demo</div>
+      <h1>Cleverways × Postal</h1>
+      <p class="subtitle">
+        Send transactional email through your self-hosted Postal server, track delivery status,
+        and preview how inbound messages arrive via webhooks.
+      </p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="main-col">
+      <div class="card">
+        <div class="card-header">
+          <h2>API Console</h2>
+          <div class="tabs">
+            <button class="tab active" data-tab="send">Send</button>
+            <button class="tab" data-tab="track">Track</button>
+            <button class="tab" data-tab="inbox">Inbox</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- SEND -->
+          <div id="panel-send" class="panel active">
+            <form id="send-form">
+              <div class="field">
+                <label for="to">To</label>
+                <input id="to" type="email" placeholder="you@gmail.com" required />
+              </div>
+              <div class="field">
+                <label for="from">From</label>
+                <input id="from" type="text" placeholder="Cleverways Demo &lt;noreply@postal.local&gt;" />
+              </div>
+              <div class="field">
+                <label for="subject">Subject</label>
+                <input id="subject" type="text" value="Cleverways Postal API Demo" />
+              </div>
+              <div class="field">
+                <label for="plain">Message</label>
+                <textarea id="plain" required>Hello!
+
+This message was sent through the Cleverways Postal API demo.
+
+— Sent at demo time</textarea>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="primary" id="send-btn">Send via Postal API</button>
+              </div>
+            </form>
+            <div id="send-response" class="response-box" style="display:none"></div>
+          </div>
+
+          <!-- TRACK -->
+          <div id="panel-track" class="panel">
+            <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem;">
+              Paste a message ID from a successful send response to fetch full details from Postal.
+            </p>
+            <div class="field">
+              <label for="msg-id">Message ID</label>
+              <input id="msg-id" type="number" placeholder="e.g. 14" />
+            </div>
+            <div class="btn-row">
+              <button type="button" class="primary" id="track-btn">Fetch message</button>
+            </div>
+            <div id="track-response" class="response-box" style="display:none"></div>
+          </div>
+
+          <!-- INBOX -->
+          <div id="panel-inbox" class="panel">
+            <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem;">
+              Inbound mail is delivered to Postal via SMTP, then forwarded to your app as a
+              <strong>webhook POST</strong>. Use the simulator below for demos without DNS/MX setup.
+            </p>
+            <div class="btn-row">
+              <button type="button" class="secondary" id="refresh-inbox">Refresh inbox</button>
+              <button type="button" class="primary" id="simulate-inbound">Simulate inbound webhook</button>
+            </div>
+            <div id="inbox-list" style="margin-top: 1.25rem"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <div class="card-header"><h2>Status</h2><span id="api-status" class="status-pill warn">Checking…</span></div>
+        <div class="card-body" style="font-size: 0.85rem; color: var(--muted);">
+          <p><strong style="color:var(--text)">Postal URL</strong><br /><span id="cfg-url">—</span></p>
+          <p style="margin-top:0.75rem"><strong style="color:var(--text)">Default From</strong><br /><span id="cfg-from">—</span></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Demo flow</h2></div>
+        <div class="card-body">
+          <div class="flow-step">
+            <span class="step-num">1</span>
+            <div class="step-text">
+              <h3>Send</h3>
+              <p>App → Postal <code>/api/v1/send/message</code></p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">2</span>
+            <div class="step-text">
+              <h3>Deliver</h3>
+              <p>Postal SMTP → recipient mailbox</p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">3</span>
+            <div class="step-text">
+              <h3>Receive</h3>
+              <p>Inbound SMTP → webhook → your app</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Webhook URL</h2></div>
+        <div class="card-body">
+          <p style="font-size: 0.82rem; color: var(--muted);">
+            Configure in Postal UI → Server → Webhooks:
+          </p>
+          <div class="api-endpoint" id="webhook-url">http://localhost:8080/webhook/postal</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("panel-" + tab.dataset.tab).classList.add("active");
+        if (tab.dataset.tab === "inbox") loadInbox();
+      });
+    });
+
+    function showJson(el, data) {
+      el.style.display = "block";
+      el.textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function loadConfig() {
+      const res = await fetch("/api/config");
+      const cfg = await res.json();
+      $("#cfg-url").textContent = cfg.postal_url;
+      $("#cfg-from").textContent = cfg.from_default;
+      $("#from").placeholder = cfg.from_default;
+      const pill = $("#api-status");
+      if (cfg.api_key_configured) {
+        pill.textContent = "API key OK";
+        pill.className = "status-pill ok";
+      } else {
+        pill.textContent = "No API key";
+        pill.className = "status-pill err";
+      }
+      $("#webhook-url").textContent = location.origin + "/webhook/postal";
+    }
+
+    $("#send-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("#send-btn");
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+      try {
+        const res = await fetch("/api/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            to: $("#to").value,
+            from: $("#from").value || undefined,
+            subject: $("#subject").value,
+            plain_body: $("#plain").value,
+          }),
+        });
+        const data = await res.json();
+        showJson($("#send-response"), data);
+        if (data.ok && data.postal?.data?.messages) {
+          const first = Object.values(data.postal.data.messages)[0];
+          if (first?.id) $("#msg-id").value = first.id;
+        }
+      } catch (err) {
+        showJson($("#send-response"), { ok: false, error: String(err) });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send via Postal API";
+      }
+    });
+
+    $("#track-btn").addEventListener("click", async () => {
+      const id = $("#msg-id").value;
+      if (!id) return alert("Enter a message ID");
+      const res = await fetch("/api/message", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: Number(id) }),
+      });
+      showJson($("#track-response"), await res.json());
+    });
+
+    async function loadInbox() {
+      const res = await fetch("/api/inbox");
+      const data = await res.json();
+      const list = $("#inbox-list");
+      if (!data.messages?.length) {
+        list.innerHTML = '<div class="empty-inbox">No inbound webhooks yet.<br>Click <em>Simulate inbound webhook</em> for a demo.</div>';
+        return;
+      }
+      list.innerHTML = data.messages.map((m) => `
+        <div class="inbox-item">
+          <h4><span>${m.event}</span><span class="status-pill ok">#${m.id}</span></h4>
+          <div class="inbox-meta">${new Date(m.received_at).toLocaleString()}</div>
+          <pre style="font-family:JetBrains Mono,monospace;font-size:0.72rem;overflow:auto;max-height:120px;color:#a5b4c8">${JSON.stringify(m.payload, null, 2)}</pre>
+        </div>
+      `).join("");
+    }
+
+    $("#refresh-inbox").addEventListener("click", loadInbox);
+    $("#simulate-inbound").addEventListener("click", async () => {
+      await fetch("/api/inbox/demo", { method: "POST" });
+      loadInbox();
+    });
+
+    loadConfig();
+    loadInbox();
+  </script>
+</body>
+</html>
